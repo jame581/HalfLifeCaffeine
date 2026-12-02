@@ -6,6 +6,10 @@ HalfLife Caffeine – Sledování kofeinu
 ## What's New
 
 ```
+v1.6.1
+
+- Finština: řádky o tom, kdy lze jít spát, zní na hlavní obrazovce a v glance přirozeněji díky našemu finskému překladateli.
+
 v1.6.0
 
 - Hlavní obrazovka a glance ukazují, kdy můžeš jít spát, jako čas („Spát lze v 22:07“). Po pozdní kávě ukáže „Spát zítra v 16:37“. Chceš raději odpočet? Přepneš ho v nastavení aplikace.

@@ -1,12 +1,18 @@
 # Connect IQ Store Listing
 
-> Reference copy mirroring the current store listing. Reflects v1.6.0 state (2026-11-23). Update on every release.
+> Reference copy mirroring the current store listing. Reflects v1.6.1 state (2026-12-02). Update on every release.
 
 ## What's New (Optional, max 4000 characters)
 
 Paste as-is; newest release first.
 
 ```
+v1.6.1
+
+- Finnish: the safe-to-sleep lines on the main screen and glance read more naturally, thanks to our Finnish translator.
+
+--------------------
+
 v1.6.0
 
 - The main screen and the glance show when it is safe to sleep as a clock time ("Sleep safe at 22:07"). After a late coffee it says "Safe tomorrow 16:37". Prefer the countdown? Switch it back in the app settings.

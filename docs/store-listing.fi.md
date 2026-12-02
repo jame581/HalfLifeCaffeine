@@ -6,9 +6,13 @@ HalfLife Caffeine – Kofeiinilaskuri
 ## What's New
 
 ```
+v1.6.1
+
+- Suomenkieliset uniajan tekstit päänäkymässä ja pikanäkymässä on hiottu luontevammiksi kääntäjämme ehdotusten mukaan.
+
 v1.6.0
 
-- Päänäkymä ja pikanäkymä näyttävät nyt kellonajan, jolloin voit mennä nukkumaan ("Uni OK: 22:07"). Myöhäisen kahvin jälkeen näkyy "Huomenna 16:37". Haluatko mieluummin ajastimen? Vaihda se takaisin sovelluksen asetuksista (Uniajan muoto).
+- Päänäkymä ja pikanäkymä näyttävät nyt kellonajan, jolloin voit mennä nukkumaan ("Uni OK - 22:07"). Myöhäisen kahvin jälkeen näkyy "Huomenna - 16:37". Haluatko mieluummin ajastimen? Vaihda se takaisin sovelluksen asetuksista (Uniajan muoto).
 - Uusi asetus: kofeiinitaso, jonka alapuolella on turvallista nukkua (25–100 mg, oletus 50). Päänäkymä, pikanäkymä, aikajanan viiva ja uni-ilmoitus noudattavat sitä.
 - Kellot, joissa on 12 tunnin aika, näyttävät ajat muodossa 10:07 PM, myös tämän päivän juomissa ja päivän tiedoissa.
 

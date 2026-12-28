@@ -90,7 +90,7 @@ function historyWithRows(count) {
 
 // 100x100 screen: list rows of 10 px from y 54 (3 visible), chart y 15-48,
 // 14 bar slots of 5 px from x 12, newest on the right.
-(:test)
+(:test, :plain)
 function testHistoryTapOnListRow(logger) {
     var view = historyWithRows(20);
     return view.indexAt(50, 55, 100, 100) == 0
@@ -99,14 +99,14 @@ function testHistoryTapOnListRow(logger) {
         && view.indexAt(50, 85, 100, 100) == -1;  // the scroll-down arrow
 }
 
-(:test)
+(:test, :plain)
 function testHistoryTapOnScrolledList(logger) {
     var view = historyWithRows(20);
     view.selectedIndex = 6; // rows 4-6 visible
     return view.indexAt(50, 55, 100, 100) == 4 && view.indexAt(50, 75, 100, 100) == 6;
 }
 
-(:test)
+(:test, :plain)
 function testHistoryTapOnChartBar(logger) {
     var view = historyWithRows(20);
     return view.indexAt(79, 30, 100, 100) == 0     // rightmost slot = today
@@ -129,14 +129,14 @@ function logWithDoses(count) {
 }
 
 // 100x100 screen: rows of 10 px centred from y 28 (5 visible).
-(:test)
+(:test, :plain)
 function testLogTapOnRow(logger) {
     var view = logWithDoses(3);
     return view.indexAt(28, 100) == 0 && view.indexAt(40, 100) == 1
         && view.indexAt(20, 100) == -1 && view.indexAt(60, 100) == -1;
 }
 
-(:test)
+(:test, :plain)
 function testLogTapOnScrolledList(logger) {
     var view = logWithDoses(8);
     view.selectedIndex = 6; // rows 2-6 visible
@@ -147,7 +147,7 @@ function testLogTapOnScrolledList(logger) {
 // Edges of the chart: above it, in the gap above the list, and the leftover
 // pixels right of the last slot. 200x100 (non-square, as on venusq2): chart
 // x from 24, slots of 10 px; y 15-48; list from y 54.
-(:test)
+(:test, :plain)
 function testHistoryTapChartEdges(logger) {
     var view = historyWithRows(20);
     return view.indexAt(159, 30, 200, 100) == 0     // slot 13, today
@@ -160,7 +160,7 @@ function testHistoryTapChartEdges(logger) {
 
 // Scroll arrows: shown, and tappable, only where rows are hidden. A tap
 // scrolls a page and leaves the cursor on the last row shown.
-(:test)
+(:test, :plain)
 function testHistoryArrowsScrollByPage(logger) {
     var view = historyWithRows(20); // 3 rows visible; arrows at y 48-54 and 84+
     if (view.arrowAt(50, 50, 100, 100) != 0 || view.arrowAt(50, 90, 100, 100) != 1) { return false; }
@@ -172,13 +172,13 @@ function testHistoryArrowsScrollByPage(logger) {
     return view.selectedIndex == 16 && view.indexAt(50, 55, 100, 100) == 14;
 }
 
-(:test)
+(:test, :plain)
 function testHistoryNoArrowsWhenAllRowsFit(logger) {
     var view = historyWithRows(3);
     return view.arrowAt(50, 50, 100, 100) == 0 && view.arrowAt(50, 90, 100, 100) == 0;
 }
 
-(:test)
+(:test, :plain)
 function testLogArrowsScrollByPage(logger) {
     var view = logWithDoses(8); // 5 rows visible (y 23-73); arrows above 23 and from 73
     if (view.arrowAt(10, 100) != 0 || view.arrowAt(80, 100) != 1) { return false; }
@@ -197,7 +197,7 @@ function testLogNoArrowsWhenAllRowsFit(logger) {
 
 // Day detail: 100x100 screen, 6 rows of 9 px centred from y 32 (rows from
 // 27.5); scrolling by page, arrows only where drinks are hidden.
-(:test)
+(:test, :plain)
 function testDayDetailArrowsScrollByPage(logger) {
     var view = new DayDetailView(20261014);
     view.doseCount = 10;
@@ -208,7 +208,7 @@ function testDayDetailArrowsScrollByPage(logger) {
     return view.firstRow == 0;
 }
 
-(:test)
+(:test, :plain)
 function testDayDetailNoArrowsWhenAllFit(logger) {
     var view = new DayDetailView(20261014);
     view.doseCount = 6;

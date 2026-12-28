@@ -47,6 +47,25 @@ module WindowFrame {
         dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, text, CENTER);
     }
 
+    // A day's intake with its limit mark: "430 mg !!".
+    function dayTotal(mg) {
+        return Util.formatMg(mg) + " mg" + NarrowText.limitMark(mg, Util.getDailyLimit());
+    }
+
+    // One or two centered lines in the empty space of a list.
+    function drawMessage(dc, text) {
+        var lines = NarrowText.wrapOn(dc, Graphics.FONT_XTINY, text, 160, 160);
+        for (var i = 0; i < lines.size(); i++) {
+            drawRow(dc, 110 + (2 * i - lines.size() + 1) * 10, lines[i], false);
+        }
+    }
+
+    // The title stays while a list is scrolled: ▲ fits below it.
+    function drawArrows(dc, up, down) {
+        if (up) { ListArrows.draw(dc, 56, 68, dc.getHeight(), true); }
+        if (down) { ListArrows.draw(dc, 88, 163, dc.getHeight(), false); }
+    }
+
     // Width a centered line at y can use; halfLine is half its height.
     function rowWidth(y, halfLine) {
         var bottom = y + halfLine;

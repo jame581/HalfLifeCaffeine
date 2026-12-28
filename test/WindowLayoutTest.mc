@@ -103,3 +103,45 @@ function testTimelineSkipsCrowdedLabel(logger) {
     return roomy[0] && roomy[1] && roomy[2] && roomy[3]
         && tight[0] && tight[1] && !tight[2] && tight[3];
 }
+
+// Four rows of drinks, two of days: the cursor row must stay visible.
+(:test, :window)
+function testLogWindowScroll(logger) {
+    var view = logWithDoses(9);
+    for (var cursor = 0; cursor < 9; cursor++) {
+        view.selectedIndex = cursor;
+        var want = (cursor < 4) ? 0 : cursor - 3;
+        if (view.scrollStart(176) != want) {
+            logger.debug("cursor " + cursor + ": " + view.scrollStart(176));
+            return false;
+        }
+    }
+    return true;
+}
+
+(:test, :window)
+function testHistoryWindowScroll(logger) {
+    var view = historyWithRows(20);
+    for (var cursor = 0; cursor < 20; cursor++) {
+        var first = view.scrollStart(176);
+        if (view.selectedIndex != cursor || first > cursor || cursor >= first + 2) {
+            logger.debug("cursor " + cursor + ": " + first);
+            return false;
+        }
+        view.moveSelection(1);
+    }
+    return true;
+}
+
+(:test, :window)
+function testDayDetailWindowPaging(logger) {
+    var view = new DayDetailView(20261014);
+    view.doseCount = 9;
+    var seen = [];
+    for (var i = 0; i < 3; i++) {
+        view.scrollPage(1, 176);
+        seen.add(view.firstRow);
+    }
+    logger.debug(seen.toString());
+    return seen[0] == 4 && seen[1] == 5 && seen[2] == 5;
+}

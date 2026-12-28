@@ -75,34 +75,31 @@ function testRowWidthNarrowsInBottomCorners(logger) {
         && WindowFrame.rowWidth(175, 9) == 74;
 }
 
-// Text widths need a Dc; the bitmap's own size does not matter.
-(:test, :window)
-class TextMeter {
-    private var _bitmap;
-    private var _font;
-
-    function initialize(font) {
-        _bitmap = new Graphics.BufferedBitmap({:width => 10, :height => 10});
-        _font = font;
-    }
-
-    function width(text) {
-        return _bitmap.getDc().getTextWidthInPixels(text, _font);
-    }
-}
-
 // Checks the simulator's current language; run it once per language.
 (:test, :window)
 function testShortTitlesFitBesideWindow(logger) {
     var ids = [Rez.Strings.NarrowCaffeine, Rez.Strings.NarrowTimeline,
         Rez.Strings.NarrowToday, Rez.Strings.TitleHistory];
-    var meter = new TextMeter(Graphics.FONT_XTINY);
+    // Text widths need a Dc; the bitmap's own size does not matter.
+    var bitmap = new Graphics.BufferedBitmap({:width => 10, :height => 10});
+    var meter = new TextWidth(bitmap.getDc(), Graphics.FONT_XTINY);
     var ok = true;
     for (var i = 0; i < ids.size(); i++) {
         var text = WatchUi.loadResource(ids[i]);
-        var width = meter.width(text);
+        var width = meter.of(text);
         logger.debug(text + ": " + width);
         if (width > 83) { ok = false; }
     }
     return ok;
+}
+
+// "-4h", "now", "+4h", "+8h" under the graph: the half-way label gives way
+// when it would touch a neighbor (French "maint." or the 12 h window).
+(:test, :window)
+function testTimelineSkipsCrowdedLabel(logger) {
+    var xs = [36, 71, 106, 142];
+    var roomy = TimelineView.visibleLabels(xs, [25, 29, 27, 27]);
+    var tight = TimelineView.visibleLabels(xs, [25, 48, 36, 36]);
+    return roomy[0] && roomy[1] && roomy[2] && roomy[3]
+        && tight[0] && tight[1] && !tight[2] && tight[3];
 }

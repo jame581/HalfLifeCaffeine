@@ -70,11 +70,11 @@ class TimelineView extends WatchUi.View {
     private var _graphWidth;
     private var _graphHeight;
     private var _maxMg;
-    private var _levelY;
+    (:plain) private var _levelY;
 
     private var _sTitle;
     private var _sNow;
-    private var _tplNowLevel;
+    (:plain) private var _tplNowLevel;
     private var _unitHour;
 
     private var _rangeIndex;
@@ -84,11 +84,21 @@ class TimelineView extends WatchUi.View {
 
     function initialize() {
         View.initialize();
-        _sTitle = WatchUi.loadResource(Rez.Strings.TitleTimeline);
         _sNow = WatchUi.loadResource(Rez.Strings.TimelineNow);
-        _tplNowLevel = WatchUi.loadResource(Rez.Strings.TimelineNowLevel);
         _unitHour = WatchUi.loadResource(Rez.Strings.UnitHour);
+        loadLabels();
         applyRange(rangeIndex(Application.Storage.getValue(RANGE_KEY)));
+    }
+
+    (:plain)
+    private function loadLabels() {
+        _sTitle = WatchUi.loadResource(Rez.Strings.TitleTimeline);
+        _tplNowLevel = WatchUi.loadResource(Rez.Strings.TimelineNowLevel);
+    }
+
+    (:window)
+    private function loadLabels() {
+        _sTitle = WatchUi.loadResource(Rez.Strings.NarrowTimeline);
     }
 
     private function applyRange(index) {
@@ -111,30 +121,10 @@ class TimelineView extends WatchUi.View {
         var width = dc.getWidth();
         var height = dc.getHeight();
 
-        dc.setColor(Colors.BG, Colors.BG);
-        dc.clear();
-
-        // Title
-        dc.setColor(Colors.TEXT_SECONDARY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(width / 2, height * 16 / 100, Graphics.FONT_XTINY,
-            _sTitle, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
+        drawTitle(dc, app, now, width, height);
         if (app.caffeineModel == null) { return; }
 
-        _graphLeft = width * 18 / 100;
-        _graphRight = width * 82 / 100;
-        _graphTop = height * 28 / 100;
-        _graphBottom = height * 74 / 100;
-
-        // Below the graph sit the axis labels and then the current-level line.
-        // Where the font is tall for the screen (small MIP watches) the two
-        // collide, so lift the graph just enough to stack them.
-        var fontH = dc.getFontHeight(Graphics.FONT_XTINY);
-        _levelY = height * 83 / 100;
-        if (_levelY + fontH > height * 95 / 100) { _levelY = height * 95 / 100 - fontH; }
-        var maxBottom = _levelY - fontH * 9 / 10 - 8;
-        if (_graphBottom > maxBottom) { _graphBottom = maxBottom; }
-
+        placeGraph(dc, width, height);
         _graphWidth = _graphRight - _graphLeft;
         _graphHeight = _graphBottom - _graphTop;
 
@@ -159,6 +149,50 @@ class TimelineView extends WatchUi.View {
         drawDoseMarkers(dc, app.caffeineModel, now, totalMinutes);
         drawTimeLabels(dc, totalMinutes);
         drawCurrentLevel(dc, width, height, curve);
+    }
+
+    (:plain)
+    private function drawTitle(dc, app, now, width, height) {
+        dc.setColor(Colors.BG, Colors.BG);
+        dc.clear();
+
+        // Title
+        dc.setColor(Colors.TEXT_SECONDARY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, height * 16 / 100, Graphics.FONT_XTINY,
+            _sTitle, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    (:window)
+    private function drawTitle(dc, app, now, width, height) {
+        var level = (app.caffeineModel != null) ? app.caffeineModel.getCurrentLevel(now) : 0.0;
+        WindowFrame.draw(dc, level, _sTitle, "");
+    }
+
+    (:plain)
+    private function placeGraph(dc, width, height) {
+        _graphLeft = width * 18 / 100;
+        _graphRight = width * 82 / 100;
+        _graphTop = height * 28 / 100;
+        _graphBottom = height * 74 / 100;
+
+        // Below the graph sit the axis labels and then the current-level line.
+        // Where the font is tall for the screen (small MIP watches) the two
+        // collide, so lift the graph just enough to stack them.
+        var fontH = dc.getFontHeight(Graphics.FONT_XTINY);
+        _levelY = height * 83 / 100;
+        if (_levelY + fontH > height * 95 / 100) { _levelY = height * 95 / 100 - fontH; }
+        var maxBottom = _levelY - fontH * 9 / 10 - 8;
+        if (_graphBottom > maxBottom) { _graphBottom = maxBottom; }
+    }
+
+    // The now marker's triangle reaches 6 px above the graph; the time labels
+    // end at y 157, where the cut corners leave x 25 to 150.
+    (:window)
+    private function placeGraph(dc, width, height) {
+        _graphLeft = 36;
+        _graphRight = 142;
+        _graphTop = WindowFrame.CONTENT_TOP + 6;
+        _graphBottom = 136;
     }
 
     private function drawAxes(dc) {
@@ -202,6 +236,7 @@ class TimelineView extends WatchUi.View {
         dc.fillPolygon(triangle);
     }
 
+    (:plain)
     private function drawAreaFill(dc, curve, totalMinutes) {
         // Fill area under curve with darker shade of accent for depth
         var poly = [];
@@ -213,6 +248,11 @@ class TimelineView extends WatchUi.View {
         poly.add([minutesToX(sampleMinute(0), totalMinutes), _graphBottom]);
         dc.setColor(0x1B4D3E, Colors.BG); // dim accent shadow under curve
         dc.fillPolygon(poly);
+    }
+
+    // A fill would hide the curve on a 1-bit screen.
+    (:window)
+    private function drawAreaFill(dc, curve, totalMinutes) {
     }
 
     private function drawCurve(dc, curve, totalMinutes) {
@@ -244,6 +284,11 @@ class TimelineView extends WatchUi.View {
             [_futureHours * 60 / 2, "+" + (_futureHours / 2) + _unitHour],
             [_futureHours * 60, "+" + _futureHours + _unitHour]
         ];
+        drawLabelRow(dc, labels, labelY, totalMinutes);
+    }
+
+    (:plain)
+    private function drawLabelRow(dc, labels, labelY, totalMinutes) {
         for (var i = 0; i < labels.size(); i++) {
             var lx = minutesToX(labels[i][0], totalMinutes);
             dc.drawText(lx, labelY, Graphics.FONT_XTINY,
@@ -251,12 +296,42 @@ class TimelineView extends WatchUi.View {
         }
     }
 
+    (:window)
+    private function drawLabelRow(dc, labels, labelY, totalMinutes) {
+        var xs = [];
+        var widths = [];
+        for (var i = 0; i < labels.size(); i++) {
+            xs.add(minutesToX(labels[i][0], totalMinutes));
+            widths.add(dc.getTextWidthInPixels(labels[i][1], Graphics.FONT_XTINY));
+        }
+        var show = visibleLabels(xs, widths);
+        for (var i = 0; i < labels.size(); i++) {
+            if (!show[i]) { continue; }
+            dc.drawText(xs[i], _graphBottom + 12, Graphics.FONT_XTINY, labels[i][1], WindowFrame.CENTER);
+        }
+    }
+
+    // Which of the four labels to draw: all, but the half-way one (index 2)
+    // only with 3 px free on both sides. xs are the labels' centers.
+    (:window)
+    static function visibleLabels(xs, widths) {
+        var left = xs[2] - widths[2] / 2 - (xs[1] + widths[1] / 2);
+        var right = xs[3] - widths[3] / 2 - (xs[2] + widths[2] / 2);
+        return [true, true, left >= 3 && right >= 3, true];
+    }
+
+    (:plain)
     private function drawCurrentLevel(dc, width, height, curve) {
         // The "now" sample: every step divides the past window evenly.
         var currentMg = curve[_pastHours * 60 / _stepMin];
         dc.setColor(Colors.TEXT_PRIMARY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(width / 2, _levelY, Graphics.FONT_XTINY,
             Lang.format(_tplNowLevel, [Util.formatMg(currentMg)]), Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    // The round window shows the level.
+    (:window)
+    private function drawCurrentLevel(dc, width, height, curve) {
     }
 
     // Minute offset from now of curve sample i.

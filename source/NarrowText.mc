@@ -28,6 +28,10 @@ module NarrowText {
             cut(text.substring(at + 1, text.length()), maxSecond, widthOf)];
     }
 
+    function wrapOn(dc, font, text, maxFirst, maxSecond) {
+        return wrap(text, maxFirst, maxSecond, new TextWidth(dc, font).method(:of));
+    }
+
     function cut(text, max, widthOf) {
         if (widthOf.invoke(text) <= max) { return text; }
         for (var n = text.length() - 1; n > 0; n--) {
@@ -35,5 +39,21 @@ module NarrowText {
             if (widthOf.invoke(shorter) <= max) { return shorter; }
         }
         return "…";
+    }
+}
+
+// Text widths as the Method NarrowText.wrap asks for.
+(:window, :glance)
+class TextWidth {
+    private var _dc;
+    private var _font;
+
+    function initialize(dc, font) {
+        _dc = dc;
+        _font = font;
+    }
+
+    function of(text) {
+        return _dc.getTextWidthInPixels(text, _font);
     }
 }

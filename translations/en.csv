@@ -20,6 +20,9 @@ TimelineNowLevel,watch,Below the graph. $1$ is the current caffeine level.,18,99
 TitleLog,watch,Title of today's drink list.,20,,Today's Drinks
 NoDrinksToday,watch,Shown when nothing was logged today.,22,,No drinks today
 TitleHistory,watch,Title of the history screen.,20,,History
+NarrowCaffeine,watch,"Instinct 2 main screen, left of the round window that shows the number. At most 11 letters.",11,,Caffeine
+NarrowTimeline,watch,"Instinct 2: short title of the graph screen, left of the round window. Must differ from TitleHistory.",11,,Timeline
+NarrowToday,watch,"Instinct 2: short title of today's drink list, left of the round window.",11,,Today
 NoHistoryYet,watch,Shown when there is no history.,22,,No history yet
 DetailsExpired,watch,"Day detail, when the per-drink data is older than 14 days.",30,,Details expired after 14 days
 DateShort,watch,"Date in the history list. $1$ = month (the Month rows), $2$ = day. Reorder as your language needs; the separators here must suit your Month rows.",10,{month}|30,$1$ $2$

@@ -21,6 +21,9 @@
   <string id="TitleLog">Boissons du jour</string>
   <string id="NoDrinksToday">Aucune boisson</string>
   <string id="TitleHistory">Historique</string>
+  <string id="NarrowCaffeine">Caféine</string>
+  <string id="NarrowTimeline">Courbe</string>
+  <string id="NarrowToday">Aujourd'hui</string>
   <string id="NoHistoryYet">Pas d'historique</string>
   <string id="DetailsExpired">Détails expirés après 14 j</string>
   <string id="DateShort">$2$ $1$</string>

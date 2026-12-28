@@ -20,12 +20,22 @@ module RowFit {
         return (w > 0) ? w : 0;
     }
 
+    (:plain)
+    function widthAt(dc, font, y) {
+        var isRound = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
+        return availableWidth(dc.getWidth(), dc.getHeight(), y,
+            dc.getFontHeight(font) / 2, isRound);
+    }
+
+    (:window)
+    function widthAt(dc, font, y) {
+        return WindowFrame.rowWidth(y, WindowFrame.ROW_PITCH / 2);
+    }
+
     // The row text for y: the double spaces go first, then the name is cut
     // with an ellipsis. Time and mg always show whole.
     function line(dc, font, timeStr, name, mgStr, y) {
-        var isRound = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
-        var maxWidth = availableWidth(dc.getWidth(), dc.getHeight(), y,
-            dc.getFontHeight(font) / 2, isRound);
+        var maxWidth = widthAt(dc, font, y);
         var text = timeStr + "  " + name + "  " + mgStr;
         if (dc.getTextWidthInPixels(text, font) <= maxWidth) { return text; }
         text = timeStr + " " + name + " " + mgStr;

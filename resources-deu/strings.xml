@@ -21,6 +21,9 @@
   <string id="TitleLog">Heutige Getränke</string>
   <string id="NoDrinksToday">Heute keine Getränke</string>
   <string id="TitleHistory">Verlauf</string>
+  <string id="NarrowCaffeine">Koffein</string>
+  <string id="NarrowTimeline">Kurve</string>
+  <string id="NarrowToday">Heute</string>
   <string id="NoHistoryYet">Noch kein Verlauf</string>
   <string id="DetailsExpired">Details nach 14 Tagen gelöscht</string>
   <string id="DateShort">$2$. $1$</string>

@@ -21,6 +21,9 @@
   <string id="TitleLog">Dnešní nápoje</string>
   <string id="NoDrinksToday">Dnes žádné nápoje</string>
   <string id="TitleHistory">Historie</string>
+  <string id="NarrowCaffeine">Kofein</string>
+  <string id="NarrowTimeline">Průběh</string>
+  <string id="NarrowToday">Dnes</string>
   <string id="NoHistoryYet">Zatím bez historie</string>
   <string id="DetailsExpired">Detaily smazány po 14 dnech</string>
   <string id="DateShort">$2$. $1$</string>

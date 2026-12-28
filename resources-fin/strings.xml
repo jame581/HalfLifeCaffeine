@@ -21,6 +21,9 @@
   <string id="TitleLog">Tämän päivän juomat</string>
   <string id="NoDrinksToday">Ei juomia tänään</string>
   <string id="TitleHistory">Historia</string>
+  <string id="NarrowCaffeine">Kofeiini</string>
+  <string id="NarrowTimeline">Aikajana</string>
+  <string id="NarrowToday">Tänään</string>
   <string id="NoHistoryYet">Ei vielä historiaa</string>
   <string id="DetailsExpired">Tiedot vanhentuneet (14 vrk)</string>
   <string id="DateShort">$2$.$1$</string>

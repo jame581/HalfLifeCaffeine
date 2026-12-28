@@ -1,0 +1,58 @@
+import Toybox.Graphics;
+
+// What every full screen shares on Instinct 2 / 2X: the caffeine level in the
+// round window (62x62 at the top right), two short lines left of it, and rows
+// below. The ring around the window hides everything right of x 100 down to
+// y 75, and the screen's bottom corners are cut off from y 135 down.
+(:window)
+module WindowFrame {
+
+    const CONTENT_TOP = 76;
+    const ROW_TOP = 86;    // center of the first list row
+    const ROW_PITCH = 18;
+
+    const CENTER = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+
+    // Four digits fill the window, so "mg" is left out from 1000 mg up.
+    function showsUnit(level) {
+        return (level + 0.5).toNumber() < 1000;
+    }
+
+    // Clears the screen and draws the window and the two lines beside it.
+    function draw(dc, level, line1, line2) {
+        dc.setColor(Colors.BG, Colors.BG);
+        dc.clear();
+        dc.setColor(Colors.TEXT_PRIMARY, Graphics.COLOR_TRANSPARENT);
+        if (showsUnit(level)) {
+            dc.drawText(144, 25, Graphics.FONT_NUMBER_MILD, Util.formatMg(level), CENTER);
+            dc.drawText(144, 47, Graphics.FONT_XTINY, "mg", CENTER);
+        } else {
+            dc.drawText(144, 31, Graphics.FONT_NUMBER_MILD, Util.formatMg(level), CENTER);
+        }
+        dc.drawText(60, 33, Graphics.FONT_XTINY, line1, CENTER);
+        dc.drawText(56, 52, Graphics.FONT_XTINY, line2, CENTER);
+    }
+
+    // Bar behind the row centered on y; leaves the color set for the row's text.
+    function selectRow(dc, y, selected) {
+        dc.setColor(Colors.TEXT_PRIMARY, Graphics.COLOR_TRANSPARENT);
+        if (selected) {
+            dc.fillRectangle(0, y - 7, dc.getWidth(), ROW_PITCH);
+            dc.setColor(Colors.BG, Graphics.COLOR_TRANSPARENT);
+        }
+    }
+
+    function drawRow(dc, y, text, selected) {
+        selectRow(dc, y, selected);
+        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, text, CENTER);
+    }
+
+    // Width a centered line at y can use; halfLine is half its height.
+    function rowWidth(y, halfLine) {
+        var bottom = y + halfLine;
+        if (bottom <= 135) { return 168; }
+        var width = 176 - 2 * (bottom - 135 + 2);
+        if (width > 168) { return 168; }
+        return (width > 0) ? width : 0;
+    }
+}

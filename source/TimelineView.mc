@@ -217,14 +217,14 @@ class TimelineView extends WatchUi.View {
 
     private function drawCurve(dc, curve, totalMinutes) {
         dc.setColor(Colors.ACCENT, Graphics.COLOR_TRANSPARENT);
-        dc.setAntiAlias(true);
+        if (dc has :setAntiAlias) { dc.setAntiAlias(true); } // missing on Instinct 2
         for (var i = 1; i < curve.size(); i++) {
             dc.drawLine(
                 minutesToX(sampleMinute(i - 1), totalMinutes), mgToY(curve[i - 1]),
                 minutesToX(sampleMinute(i), totalMinutes), mgToY(curve[i])
             );
         }
-        dc.setAntiAlias(false);
+        if (dc has :setAntiAlias) { dc.setAntiAlias(false); } // missing on Instinct 2
     }
 
     private function drawDoseMarkers(dc, model, now, totalMinutes) {

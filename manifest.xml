@@ -105,6 +105,9 @@
       <iq:product id="marqexpedition"/>
       <iq:product id="marqgolfer"/>
       <iq:product id="vivoactive4s"/>
+      <!-- Round-window, 1-bit watches: (:window) layout, see monkey.jungle -->
+      <iq:product id="instinct2"/>
+      <iq:product id="instinct2x"/>
     </iq:products>
     <iq:permissions>
       <iq:uses-permission id="Communications"/>

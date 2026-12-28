@@ -1,0 +1,4 @@
+<drawables>
+  <!-- Replaces the color icon on Instinct 2 / 2X, whose menus show it in the round window. -->
+  <bitmap id="LauncherIcon" filename="launcher-icon-window.svg" dithering="none"/>
+</drawables>

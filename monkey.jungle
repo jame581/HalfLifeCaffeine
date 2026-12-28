@@ -2,5 +2,11 @@ project.manifest = manifest.xml
 
 base.sourcePath = source
 base.resourcePath = resources
-base.excludeAnnotations = test;demo
+base.excludeAnnotations = test;demo;window
 
+# Instinct 2 / 2X: 1-bit screen with a round window at the top right. Drawing
+# code that differs exists twice, (:plain) and (:window); each watch gets one.
+instinct2.excludeAnnotations = test;demo;plain
+instinct2.resourcePath = $(base.resourcePath);resources-window
+instinct2x.excludeAnnotations = test;demo;plain
+instinct2x.resourcePath = $(base.resourcePath);resources-window

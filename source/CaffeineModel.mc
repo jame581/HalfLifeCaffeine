@@ -61,6 +61,29 @@ class CaffeineModel {
         return total;
     }
 
+    // Levels at count moments, stepSeconds apart, from startEpoch, as Floats.
+    // Each dose is added once, at the first moment after it, and the total is
+    // carried from one moment to the next. Calling getCurrentLevel for every
+    // moment costs moments x doses decays: 24 recent drinks tripped the
+    // watchdog on fenix 6 (120000 limit) and crashed the timeline.
+    function getLevels(startEpoch, stepSeconds, count) {
+        var levels = [];
+        for (var i = 0; i < count; i++) { levels.add(0.0); }
+        var oldest = getOldestCountedTime(startEpoch);
+        for (var i = 0; i < _doses.size(); i++) {
+            var time = _doses[i][:time];
+            if (time < oldest) { continue; }
+            var at = (time <= startEpoch) ? 0 : (time - startEpoch + stepSeconds - 1) / stepSeconds;
+            if (at >= count) { continue; }
+            levels[at] += decayedAmount(_doses[i][:mg], time, startEpoch + at * stepSeconds);
+        }
+        var keep = decayedAmount(1.0, 0, stepSeconds);
+        for (var i = 1; i < count; i++) {
+            levels[i] += levels[i - 1] * keep;
+        }
+        return levels;
+    }
+
     // Level at atEpoch if one more dose of mg were taken at doseEpoch.
     // Pure: _doses is not changed. Used by the Add Drink menu's bedtime preview.
     function getLevelWithDose(atEpoch, mg, doseEpoch) {
@@ -196,8 +219,8 @@ class CaffeineModel {
         return indices;
     }
 
-    // Calculate decayed amount for a single dose
-    private function decayedAmount(originalMg, doseTimeEpoch, nowEpoch) {
+    // What is left at nowEpoch of originalMg at doseTimeEpoch
+    function decayedAmount(originalMg, doseTimeEpoch, nowEpoch) {
         var elapsedSeconds = nowEpoch - doseTimeEpoch;
         if (elapsedSeconds <= 0) {
             return originalMg;

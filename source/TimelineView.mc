@@ -31,13 +31,36 @@ class TimelineView extends WatchUi.View {
     // {:minutes, :mg} dictionaries cost ~6.7 KB on fenix 6, which a debug build
     // could not afford.
     static function buildCurve(model, now, pastHours, futureHours, stepMin) {
-        var curve = [];
-        for (var m = -pastHours * 60; m <= futureHours * 60; m += stepMin) {
-            curve.add(model.getCurrentLevel(now + m * 60).toFloat());
-        }
-        return curve;
+        return model.getLevels(now - pastHours * 3600, stepMin * 60,
+            (pastHours + futureHours) * 60 / stepMin + 1);
     }
 
+    // Today's doses in the past window, oldest first, as [minutes from now,
+    // level at that time]. The level is carried from dose to dose; a full sum
+    // for each one runs into the watchdog (see CaffeineModel.getLevels).
+    static function buildDoseMarks(model, now, pastHours) {
+        var marks = [];
+        var doses = model.getDoses();
+        var order = model.getTodayLogIndices(now);
+        var from = now - pastHours * 3600;
+        var level = null;
+        var at = 0;
+        for (var i = 0; i < order.size(); i++) {
+            var time = doses[order[i]][:time];
+            if (time < from || time > now) { continue; }
+            if (level == null) {
+                // Just before the first dose, so that it is not counted twice.
+                at = time - 1;
+                level = model.getCurrentLevel(at);
+            }
+            level = model.decayedAmount(level, at, time) + doses[order[i]][:mg];
+            // Doses at the same moment share one mark, at their joint level.
+            if (time == at) { marks[marks.size() - 1][1] = level; }
+            else { marks.add([(time - now) / 60, level]); }
+            at = time;
+        }
+        return marks;
+    }
 
     // Graph geometry, set in onUpdate
     private var _graphLeft;
@@ -205,16 +228,10 @@ class TimelineView extends WatchUi.View {
     }
 
     private function drawDoseMarkers(dc, model, now, totalMinutes) {
-        var log = model.getTodayLog(now);
+        var marks = buildDoseMarks(model, now, _pastHours);
         dc.setColor(Colors.TEXT_PRIMARY, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < log.size(); i++) {
-            var dose = log[i];
-            var doseMinutesFromNow = (dose[:time] - now) / 60;
-            if (doseMinutesFromNow < -_pastHours * 60 || doseMinutesFromNow > 0) { continue; }
-            var doseMg = model.getCurrentLevel(dose[:time]);
-            var dx = minutesToX(doseMinutesFromNow, totalMinutes);
-            var dy = mgToY(doseMg);
-            dc.fillCircle(dx, dy, 3);
+        for (var i = 0; i < marks.size(); i++) {
+            dc.fillCircle(minutesToX(marks[i][0], totalMinutes), mgToY(marks[i][1]), 3);
         }
     }
 

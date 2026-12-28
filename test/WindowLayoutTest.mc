@@ -145,3 +145,26 @@ function testDayDetailWindowPaging(logger) {
     logger.debug(seen.toString());
     return seen[0] == 4 && seen[1] == 5 && seen[2] == 5;
 }
+
+// Guards the translations: no status text may lose letters beside the ring.
+// Checks the simulator's current language; run it once per language.
+(:test, :window)
+function testGlanceStatusFits(logger) {
+    var clock = "10:07 " + WatchUi.loadResource(Rez.Strings.TimePM);
+    var duration = Util.formatDuration(23 * 60 + 59,
+        WatchUi.loadResource(Rez.Strings.UnitHour), WatchUi.loadResource(Rez.Strings.UnitMinute));
+    var texts = [
+        WatchUi.loadResource(Rez.Strings.Clear),
+        Lang.format(WatchUi.loadResource(Rez.Strings.GlanceSafeAt), [clock]),
+        Lang.format(WatchUi.loadResource(Rez.Strings.GlanceSafeTomorrow), [clock]),
+        Lang.format(WatchUi.loadResource(Rez.Strings.GlanceSafeIn), [duration])
+    ];
+    var bitmap = new Graphics.BufferedBitmap({:width => 10, :height => 10});
+    var ok = true;
+    for (var i = 0; i < texts.size(); i++) {
+        var lines = NarrowText.wrapOn(bitmap.getDc(), Graphics.FONT_XTINY, texts[i], 88, 98);
+        logger.debug(lines.toString());
+        if (lines[lines.size() - 1].find("…") != null) { ok = false; }
+    }
+    return ok;
+}

@@ -61,6 +61,34 @@ class GlanceView extends WatchUi.GlanceView {
             }
         }
 
+        drawTile(dc, numText, statusText, intake, limit);
+    }
+
+    // Instinct 2 / 2X: the round window's ring hides everything right of x 98,
+    // and the top left corner is cut off. Two short status lines instead of one.
+    (:window)
+    private function drawTile(dc, numText, statusText, intake, limit) {
+        var vcenter = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(Colors.TEXT_PRIMARY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(6, 10, Graphics.FONT_GLANCE_NUMBER, numText, vcenter);
+
+        var x = 10 + dc.getTextWidthInPixels(numText, Graphics.FONT_GLANCE_NUMBER);
+        var unit = "mg" + NarrowText.limitMark(intake, limit);
+        if (x + dc.getTextWidthInPixels(unit, Graphics.FONT_XTINY) > 88) { unit = "mg"; }
+        dc.drawText(x, 10, Graphics.FONT_XTINY, unit, vcenter);
+
+        dc.drawRectangle(0, 22, 86, 4);
+        var fill = 86 * intake / limit;
+        dc.fillRectangle(0, 22, (fill > 86) ? 86 : fill, 4);
+
+        var lines = NarrowText.wrapOn(dc, Graphics.FONT_XTINY, statusText, 88, 98);
+        for (var i = 0; i < lines.size(); i++) {
+            dc.drawText(0, 35 + i * 17, Graphics.FONT_XTINY, lines[i], vcenter);
+        }
+    }
+
+    (:plain)
+    private function drawTile(dc, numText, statusText, intake, limit) {
         var h = dc.getHeight();
         var numY = h * 32 / 100;
 

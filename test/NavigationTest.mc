@@ -18,7 +18,7 @@ function testHistoryPageBehaviorsLeaveButtonsToCursor(logger) {
 (:test)
 function testHistoryDownButtonMovesCursor(logger) {
     var view = new HistoryView();
-    view.dayRows = [[20261014, 80], [20261013, 183], [20261012, 186]];
+    view.days = [20261012, 186, 2, 20261013, 183, 2, 20261014, 80, 1];
     var delegate = new HistoryDelegate(view);
     delegate.onKey(new WatchUi.KeyEvent(WatchUi.KEY_DOWN, WatchUi.PRESS_TYPE_ACTION));
     delegate.onKey(new WatchUi.KeyEvent(WatchUi.KEY_DOWN, WatchUi.PRESS_TYPE_ACTION));
@@ -64,7 +64,7 @@ function testLogEmptyListPagesBothWays(logger) {
 (:test)
 function testHistoryPagesBackOnlyFromNewestDay(logger) {
     var view = new HistoryView();
-    view.dayRows = [[20261014, 80], [20261013, 183]];
+    view.days = [20261013, 183, 2, 20261014, 80, 1];
     var delegate = new HistoryDelegate(view);
     return delegate.isAtTop() && delegate.onKey(new WatchUi.KeyEvent(WatchUi.KEY_DOWN, WatchUi.PRESS_TYPE_ACTION))
         && !delegate.isAtTop();
@@ -82,9 +82,7 @@ function testSelectBehaviorLeavesTapsAndEnterToHandlers(logger) {
 
 function historyWithRows(count) {
     var view = new HistoryView();
-    var rows = [];
-    for (var i = 0; i < count; i++) { rows.add([20261014 - i, 100]); }
-    view.dayRows = rows;
+    for (var i = 0; i < count; i++) { view.days.addAll([20261001 + i, 100, 1]); }
     return view;
 }
 
@@ -223,4 +221,13 @@ function testDayDetailPageBehaviorsScroll(logger) {
     var delegate = new DayDetailDelegate(view);
     return delegate.onNextPage() && view.firstRow > 0
         && delegate.onPreviousPage() && view.firstRow == 0;
+}
+
+// The list starts at today, which is stored last.
+(:test)
+function testHistorySelectedDayIsNewestFirst(logger) {
+    var view = historyWithRows(3);
+    var first = view.getSelectedYmd();
+    view.selectedIndex = 2;
+    return first == 20261003 && view.getSelectedYmd() == 20261001;
 }

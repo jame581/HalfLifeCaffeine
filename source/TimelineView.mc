@@ -72,9 +72,12 @@ class TimelineView extends WatchUi.View {
     private var _maxMg;
     (:plain) private var _levelY;
 
+    (:plain) private const TITLE = Rez.Strings.TitleTimeline;
+    (:window) private const TITLE = Rez.Strings.NarrowTimeline;
+
     private var _sTitle;
     private var _sNow;
-    (:plain) private var _tplNowLevel;
+    private var _tplNowLevel;
     private var _unitHour;
 
     private var _rangeIndex;
@@ -86,19 +89,9 @@ class TimelineView extends WatchUi.View {
         View.initialize();
         _sNow = WatchUi.loadResource(Rez.Strings.TimelineNow);
         _unitHour = WatchUi.loadResource(Rez.Strings.UnitHour);
-        loadLabels();
-        applyRange(rangeIndex(Application.Storage.getValue(RANGE_KEY)));
-    }
-
-    (:plain)
-    private function loadLabels() {
-        _sTitle = WatchUi.loadResource(Rez.Strings.TitleTimeline);
+        _sTitle = WatchUi.loadResource(TITLE);
         _tplNowLevel = WatchUi.loadResource(Rez.Strings.TimelineNowLevel);
-    }
-
-    (:window)
-    private function loadLabels() {
-        _sTitle = WatchUi.loadResource(Rez.Strings.NarrowTimeline);
+        applyRange(rangeIndex(Application.Storage.getValue(RANGE_KEY)));
     }
 
     private function applyRange(index) {

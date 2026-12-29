@@ -32,6 +32,13 @@ module RowFit {
         return WindowFrame.rowWidth(y, WindowFrame.ROW_PITCH / 2);
     }
 
+    // A drink's row; one without a name shows its mg twice.
+    function doseLine(dc, dose, y, am, pm) {
+        var mgStr = Util.formatMg(dose[:mg]) + "mg";
+        var name = dose.hasKey(:name) && !dose[:name].equals("") ? dose[:name] : mgStr;
+        return line(dc, Graphics.FONT_XTINY, Util.formatTime(dose[:time], am, pm), name, mgStr, y);
+    }
+
     // The row text for y: the double spaces go first, then the name is cut
     // with an ellipsis. Time and mg always show whole.
     function line(dc, font, timeStr, name, mgStr, y) {

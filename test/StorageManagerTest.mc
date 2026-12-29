@@ -65,17 +65,10 @@ function testRollupSkipsDaysWithNoDoses(logger) {
 
 (:test)
 function testRollupPrunesToNinetyDays(logger) {
-    var sm = new StorageManager();
-    // Pre-fill with 95 rows (all dated before today)
-    var existing = [];
-    for (var i = 0; i < 95; i++) {
-        existing.add([20260100 + i, 100, 1]); // placeholder ymds
-    }
-    // Empty doses, no new days to roll
-    var result = sm.computeRollup([], existing, 20260423, 20260423);
-    // pruneDailyTotals should cap at 90
-    var pruned = sm.pruneDailyTotals(existing, 90);
-    return (pruned.size() == 90) && (pruned[0][0] == existing[5][0]);
+    var totals = [];
+    for (var i = 0; i < 95; i++) { totals.addAll([20260100 + i, 100, 1]); } // placeholder ymds
+    var pruned = new StorageManager().pruneDailyTotals(totals, 90);
+    return pruned.size() == 270 && pruned[0] == 20260105;
 }
 
 // Regression: fresh install (lastRolledYmd == 0) opened on the 1st of a month.
@@ -196,6 +189,14 @@ function withCleanRollupStorage(check) {
     return ok;
 }
 
+// The daily totals as [ymd, totalMg, doseCount] rows, oldest first.
+function totalRows(sm) {
+    var flat = sm.loadDailyTotals();
+    var rows = [];
+    for (var i = 0; i < flat.size(); i += 3) { rows.add(flat.slice(i, i + 3)); }
+    return rows;
+}
+
 // Noon of the local day "back" days before today, worked out without the
 // roll-up code.
 function noonDaysAgo(now, back) {
@@ -214,14 +215,14 @@ function checkMigrationAddsMissingMarkedDay() {
     var y1 = noonDaysAgo(now, 1);
     var y2 = noonDaysAgo(now, 2);
     var y3 = noonDaysAgo(now, 3);
-    sm.saveDailyTotals([[Util.ymdFromEpoch(y3), 300, 3]]);
+    Application.Storage.setValue("dailyTotals", [[Util.ymdFromEpoch(y3), 300, 3]]);
     sm.saveLastRolledYmd(Util.ymdFromEpoch(y2));
     var doses = [
         {:mg => 50.0, :time => y2, :name => "Coffee"},
         {:mg => 70.0, :time => y1, :name => "Tea"}
     ];
     sm.rollUpYesterday(doses, now);
-    var rows = sm.loadDailyTotals();
+    var rows = totalRows(sm);
     var ok = rows.size() == 3
         && rows[1][0] == Util.ymdFromEpoch(y2) && rows[1][1] == 50
         && rows[2][0] == Util.ymdFromEpoch(y1) && rows[2][1] == 70
@@ -230,7 +231,7 @@ function checkMigrationAddsMissingMarkedDay() {
     // A second open changes nothing.
     sm.saveLastRolledYmd(Util.ymdFromEpoch(y2));
     sm.rollUpYesterday(doses, now);
-    return ok && sm.loadDailyTotals().size() == 3;
+    return ok && totalRows(sm).size() == 3;
 }
 
 (:test)
@@ -245,11 +246,11 @@ function checkMigrationKeepsExistingRow() {
     var now = Time.now().value();
     var y1 = noonDaysAgo(now, 1);
     var y2 = noonDaysAgo(now, 2);
-    sm.saveDailyTotals([[Util.ymdFromEpoch(y2), 400, 4]]);
+    Application.Storage.setValue("dailyTotals", [[Util.ymdFromEpoch(y2), 400, 4]]);
     sm.saveLastRolledYmd(Util.ymdFromEpoch(y2));
     var doses = [{:mg => 50.0, :time => y2, :name => "Coffee"}];
     sm.rollUpYesterday(doses, now);
-    var rows = sm.loadDailyTotals();
+    var rows = totalRows(sm);
     return rows.size() == 1 && rows[0][1] == 400 && rows[0][2] == 4
         && sm.getLastRolledYmd() == Util.ymdFromEpoch(y1);
 }
@@ -369,7 +370,7 @@ function checkRollUpThenArchiveKeepsDay() {
     var since = sm.recentWindowStart(now, model.getArchiveCutoff(now - 6 * 3600));
     var recent = sm.archiveOldDoses(doses, since, now);
     var oldYmd = Util.ymdFromEpoch(oldDay);
-    var rows = sm.loadDailyTotals();
+    var rows = totalRows(sm);
     var hasTotal = false;
     for (var i = 0; i < rows.size(); i++) {
         if (rows[i][0] == oldYmd && rows[i][1] == 80) { hasTotal = true; }
@@ -436,4 +437,35 @@ function checkArchiveKeepsSameTimeDifferentDrinks() {
 (:test)
 function testArchiveKeepsSameTimeDifferentDrinks(logger) {
     return withCleanRollupStorage(new Lang.Method($, :checkArchiveKeepsSameTimeDifferentDrinks));
+}
+
+// 90 days as rows of their own did not fit into memory while being written on
+// 64 KB watches: the first open of a day crashed, and every open after it. They
+// are stored as one flat list; totals written by older versions are converted.
+function checkOldTotalsBecomeFlat() {
+    var sm = new StorageManager();
+    var now = Time.now().value();
+    var old = [];
+    for (var k = 91; k >= 2; k--) { old.add([Util.ymdFromEpoch(noonDaysAgo(now, k)), 100 + k, 3]); }
+    Application.Storage.setValue("dailyTotals", old);
+    Application.Storage.setValue("localDayFix", true);
+    var y1 = noonDaysAgo(now, 1);
+    sm.saveLastRolledYmd(Util.ymdFromEpoch(noonDaysAgo(now, 2)));
+    var before = totalRows(sm); // the old format stays readable
+    var ok = before.size() == 90 && before[89][1] == 102 && before[89][2] == 3
+        && Application.Storage.getValue("dailyTotals").size() == 270;
+    sm.rollUpYesterday([{:mg => 70.0, :time => y1, :name => "Tea"}], now);
+    var raw = Application.Storage.getValue("dailyTotals");
+    var rows = totalRows(sm);
+    return ok && raw.size() == 270 && raw[0] instanceof Number
+        && rows.size() == 90 // the oldest day made room for yesterday
+        && rows[0][0] == Util.ymdFromEpoch(noonDaysAgo(now, 90)) && rows[0][1] == 190
+        && rows[89][0] == Util.ymdFromEpoch(y1) && rows[89][1] == 70 && rows[89][2] == 1
+        && sm.getDailyTotal(Util.ymdFromEpoch(y1)) == 70
+        && sm.getDailyTotal(Util.ymdFromEpoch(noonDaysAgo(now, 200))) == 0;
+}
+
+(:test)
+function testOldDailyTotalsBecomeFlat(logger) {
+    return withCleanRollupStorage(new Lang.Method($, :checkOldTotalsBecomeFlat));
 }

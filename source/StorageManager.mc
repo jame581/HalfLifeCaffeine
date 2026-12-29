@@ -150,23 +150,34 @@ class StorageManager {
         return doses;
     }
 
-    // Load daily totals from storage. Returns array of [ymd, totalMg, doseCount].
-    function loadDailyTotals() {
-        var raw = Application.Storage.getValue(DAILY_TOTALS_KEY);
-        var result = [];
-        if (raw != null && raw instanceof Array) {
-            for (var i = 0; i < raw.size(); i++) {
-                var row = raw[i];
-                if (row instanceof Array && row.size() >= 3) {
-                    result.add([row[0].toNumber(), row[1].toNumber(), row[2].toNumber()]);
-                }
-            }
+    // One completed day's total; 0 when it has none. Builds no rows.
+    function getDailyTotal(ymd) {
+        var flat = loadDailyTotals();
+        for (var i = 0; i + 2 < flat.size(); i += 3) {
+            if (flat[i] == ymd) { return flat[i + 1]; }
         }
-        return result;
+        return 0;
     }
 
-    function saveDailyTotals(totals) {
-        Application.Storage.setValue(DAILY_TOTALS_KEY, totals);
+    // Daily totals, oldest first, as one list: ymd, totalMg, doseCount, ymd, ...
+    // Writing 90 days as arrays of their own ran 64 KB watches out of memory, at
+    // every open. Until v1.6.1 they were stored that way; such a list is
+    // converted here.
+    function loadDailyTotals() {
+        var raw = Application.Storage.getValue(DAILY_TOTALS_KEY);
+        if (!(raw instanceof Array)) { return []; }
+        if (raw.size() == 0 || !(raw[0] instanceof Array)) { return raw; }
+        var flat = [];
+        for (var i = 0; i < raw.size(); i++) {
+            var row = raw[i];
+            raw[i] = null; // both lists together do not fit
+            if (row instanceof Array && row.size() >= 3) {
+                flat.addAll([row[0].toNumber(), row[1].toNumber(), row[2].toNumber()]);
+            }
+        }
+        raw = null;
+        Application.Storage.setValue(DAILY_TOTALS_KEY, flat);
+        return flat;
     }
 
     function getLastRolledYmd() {
@@ -201,10 +212,19 @@ class StorageManager {
         if (lastRolledYmd >= yesterdayYmd) {
             return; // Nothing to do
         }
-        var existing = loadDailyTotals();
-        var updated = computeRollup(doses, existing, lastRolledYmd, todayYmd);
-        updated = pruneDailyTotals(updated, DAILY_TOTALS_RETENTION_DAYS);
-        saveDailyTotals(updated);
+        var totals = loadDailyTotals();
+        var days = computeRollup(doses, [], lastRolledYmd, todayYmd);
+        for (var i = 0; i < days.size(); i++) {
+            // A day that already has a total keeps it: the roll-up reads only the
+            // recent dose list, so rolling an archived day again would count fewer.
+            var known = false;
+            for (var j = 0; j < totals.size(); j += 3) {
+                if (totals[j] == days[i][0]) { known = true; }
+            }
+            if (!known) { totals.addAll(days[i]); }
+        }
+        Application.Storage.setValue(DAILY_TOTALS_KEY,
+            pruneDailyTotals(totals, DAILY_TOTALS_RETENTION_DAYS));
         saveLastRolledYmd(yesterdayYmd);
     }
 
@@ -284,15 +304,10 @@ class StorageManager {
         return result;
     }
 
-    // Trim daily totals to at most maxDays entries (drops oldest from front).
+    // Trim the flat daily totals to at most maxDays days (drops the oldest).
     function pruneDailyTotals(totals, maxDays) {
-        if (totals.size() <= maxDays) { return totals; }
-        var start = totals.size() - maxDays;
-        var result = [];
-        for (var i = start; i < totals.size(); i++) {
-            result.add(totals[i]);
-        }
-        return result;
+        if (totals.size() <= maxDays * 3) { return totals; }
+        return totals.slice(totals.size() - maxDays * 3, null);
     }
 
     // Convert a ymd (YYYYMMDD int) to the local-midnight epoch at the START of that day.

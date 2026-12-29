@@ -52,6 +52,9 @@ class HalfLifeCaffeineApp extends Application.AppBase {
         caffeineModel.setHalfLifeSeconds(Util.getHalfLifeSeconds());
         var now = Time.now().value();
         seedDemoData(now);
+        // Converts totals of an older version, which needs the memory that the
+        // doses are about to take.
+        storageManager.loadDailyTotals();
         var savedDoses = storageManager.loadDoses();
         storageManager.rollUpYesterday(savedDoses, now);
         // Keep yesterday and today (phone sync of an edit across midnight) and

@@ -300,15 +300,29 @@ class TimelineView extends WatchUi.View {
     private function drawLabelRow(dc, labels, labelY, totalMinutes) {
         var xs = [];
         var widths = [];
+        var firstX = 0;
+        var firstWidth = 0;
         for (var i = 0; i < labels.size(); i++) {
-            xs.add(minutesToX(labels[i][0], totalMinutes));
-            widths.add(dc.getTextWidthInPixels(labels[i][1], Graphics.FONT_XTINY));
+            var x = minutesToX(labels[i][0], totalMinutes);
+            var w = dc.getTextWidthInPixels(labels[i][1], Graphics.FONT_XTINY);
+            if (i == 0) { firstX = x; firstWidth = w; }
+            if (i == 1) { x = nowLabelX(x, w, firstX, firstWidth); }
+            xs.add(x);
+            widths.add(w);
         }
         var show = visibleLabels(xs, widths);
         for (var i = 0; i < labels.size(); i++) {
             if (!show[i]) { continue; }
             dc.drawText(xs[i], _graphBottom + 12, Graphics.FONT_XTINY, labels[i][1], WindowFrame.CENTER);
         }
+    }
+
+    // Center of the "now" label: under the marker, or as far right of it as a
+    // long word (French "maint.") needs to leave 3 px after the first label.
+    (:window)
+    static function nowLabelX(x, width, firstX, firstWidth) {
+        var min = firstX + firstWidth / 2 + 3 + width / 2;
+        return (x < min) ? min : x;
     }
 
     // Which of the four labels to draw: all, but the half-way one (index 2)

@@ -168,3 +168,11 @@ function testGlanceStatusFits(logger) {
     }
     return ok;
 }
+
+// French "maint." is 48 px wide and would touch "-4h": it moves right to
+// leave 3 px. Shorter words stay under the marker.
+(:test, :window)
+function testTimelineNowLabelClearsFirst(logger) {
+    return TimelineView.nowLabelX(71, 29, 36, 25) == 71
+        && TimelineView.nowLabelX(71, 48, 36, 25) == 75;
+}

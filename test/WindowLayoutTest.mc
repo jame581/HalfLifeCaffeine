@@ -202,3 +202,29 @@ function testHistoryRowFits(logger) {
     logger.debug("least gap " + least);
     return least >= 5;
 }
+
+// Beside a 12-hour time with a space and two letters "Espresso" was cut to
+// "Espr…"; the short form leaves room for it.
+(:test, :window)
+function testRowTimeIsShort(logger) {
+    return RowFit.rowTime("10:07 PM").equals("10:07p")
+        && RowFit.rowTime("9:03 AM").equals("9:03a")
+        && RowFit.rowTime("10:07 odp.").equals("10:07o")
+        && RowFit.rowTime("22:07").equals("22:07");
+}
+
+(:test, :window)
+function testTwelveHourRowKeepsDrinkName(logger) {
+    var bitmap = new Graphics.BufferedBitmap({:width => 10, :height => 10});
+    var dc = bitmap.getDc();
+    var time = RowFit.rowTime("10:07 " + WatchUi.loadResource(Rez.Strings.TimePM));
+    var ok = true;
+    for (var i = 0; i < 4; i++) {
+        var y = WindowFrame.ROW_TOP + i * WindowFrame.ROW_PITCH;
+        var text = RowFit.line(dc, Graphics.FONT_XTINY, time, "Espresso", "95mg", y);
+        logger.debug(text);
+        // The last row sits between the cut corners.
+        if (text.find((i < 3) ? "Espresso" : "Espr") == null) { ok = false; }
+    }
+    return ok;
+}

@@ -36,7 +36,20 @@ module RowFit {
     function doseLine(dc, dose, y, am, pm) {
         var mgStr = Util.formatMg(dose[:mg]) + "mg";
         var name = dose.hasKey(:name) && !dose[:name].equals("") ? dose[:name] : mgStr;
-        return line(dc, Graphics.FONT_XTINY, Util.formatTime(dose[:time], am, pm), name, mgStr, y);
+        return line(dc, Graphics.FONT_XTINY, rowTime(Util.formatTime(dose[:time], am, pm)), name, mgStr, y);
+    }
+
+    (:plain)
+    function rowTime(time) {
+        return time;
+    }
+
+    // "10:07 PM" as "10:07p": the whole form leaves a drink name four letters.
+    (:window)
+    function rowTime(time) {
+        var space = time.find(" ");
+        if (space == null) { return time; }
+        return time.substring(0, space) + time.substring(space + 1, space + 2).toLower();
     }
 
     // The row text for y: the double spaces go first, then the name is cut

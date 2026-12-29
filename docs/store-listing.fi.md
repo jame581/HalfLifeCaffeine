@@ -6,6 +6,13 @@ HalfLife Caffeine – Kofeiinilaskuri
 ## What's New
 
 ```
+v1.7.0
+
+- Nyt myös Instinct 2- ja Instinct 2X -kelloille, mustavalkoiselle näytölle tehdyllä asettelulla: nykyinen kofeiinitaso näkyy pyöreässä ikkunassa.
+- Korjattu: kelloissa, joissa on vähän muistia (esim. Fenix 6), sovellus saattoi kaatua joka avauksella, kun historiaa oli kertynyt kahdesta kolmeen kuukautta. Historiasi säilyy.
+- Korjattu: kofeiiniaikajana saattoi kaatua päivinä, joina juomia oli paljon.
+- Korjattu: joissakin kelloissa sovellus saattoi kaatua joka avauksella monen kuukauden tauon jälkeen.
+
 v1.6.1
 
 - Suomenkieliset uniajan tekstit päänäkymässä ja pikanäkymässä on hiottu luontevammiksi kääntäjämme ehdotusten mukaan.

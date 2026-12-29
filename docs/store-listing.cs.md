@@ -6,6 +6,13 @@ HalfLife Caffeine – Sledování kofeinu
 ## What's New
 
 ```
+v1.7.0
+
+- Nově na hodinkách Instinct 2 a Instinct 2X, s rozložením pro jejich černobílý displej: aktuální hladinu kofeinu ukazuje kulaté okénko.
+- Opraveno: na hodinkách s malou pamětí, například Fenix 6, mohla aplikace po dvou až třech měsících záznamů spadnout při každém otevření. Tvoje historie zůstane zachovaná.
+- Opraveno: Průběh kofeinu mohl spadnout ve dnech s mnoha nápoji.
+- Opraveno: na některých hodinkách mohla aplikace po mnohaměsíční pauze spadnout při každém otevření.
+
 v1.6.1
 
 - Finština: řádky o tom, kdy lze jít spát, zní na hlavní obrazovce a v glance přirozeněji díky našemu finskému překladateli.

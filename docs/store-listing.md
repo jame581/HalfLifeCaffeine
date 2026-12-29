@@ -1,12 +1,21 @@
 # Connect IQ Store Listing
 
-> Reference copy mirroring the current store listing. Reflects v1.6.1 state (2026-12-02). Update on every release.
+> Reference copy mirroring the current store listing. Prepared for v1.7.0 (2026-12-29, not uploaded yet). Update on every release.
 
 ## What's New (Optional, max 4000 characters)
 
 Paste as-is; newest release first.
 
 ```
+v1.7.0
+
+- Now on Instinct 2 and Instinct 2X, with a layout made for their black-and-white screen: your current caffeine level sits in the round window.
+- Fixed: on watches with little memory, such as Fenix 6, the app could crash every time it was opened once it held two to three months of history. Your history is kept.
+- Fixed: the Caffeine Timeline could crash on days with many drinks.
+- Fixed: on some watches the app could crash every time it was opened after a break of many months.
+
+--------------------
+
 v1.6.1
 
 - Finnish: the safe-to-sleep lines on the main screen and glance read more naturally, thanks to our Finnish translator.

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **HalfLife Caffeine** — a Connect IQ widget for Garmin watches that tracks caffeine intake and models its exponential decay (5.7h half-life). The repo folder is still named `CoffeTracker` (original name, taken on the Connect IQ store). The app ID in `manifest.xml` is authoritative for store publishing.
 
-Entry class: `HalfLifeCaffeineApp` (`source/HalfLifeCaffeineApp.mc`). Widget type, `minApiLevel 3.2.0`, 94 watches (`manifest.xml` is the list; vivoactive5 is the reference device).
+Entry class: `HalfLifeCaffeineApp` (`source/HalfLifeCaffeineApp.mc`). Widget type, `minApiLevel 3.2.0`, 96 watches (`manifest.xml` is the list; vivoactive5 is the reference device).
 
 Live on the Connect IQ store since 2026-04-24: https://apps.garmin.com/en-US/apps/7f81c51f-3f4c-486b-b38f-444ac962df47
 
@@ -85,6 +85,17 @@ The companion app lives in `companion/settings/` (a single-page web app served b
 - **Watch → phone** (`SyncManager.syncDayToPhone(doses, ymd)`): `{type: "drinks", mode: "replace-day", ymd: 20260518, data: [{mg, time, name}, ...]}`. The full dose list for `ymd` is sent (not an incremental delta). Companion is expected to drop existing `drinkHistory` entries matching `ymd` and append the new list. Triggered on `logDrink`, `removeDose`, and `adjustDoseTime` (the last fires twice on cross-midnight edits — once per affected day). The pre-v1.2.0 incremental `syncToPhone`/`lastSyncTime` flow is gone; companion preserves a legacy append branch for old watch firmware (no `mode` field).
 - **Phone → watch** (`SyncManager.handlePhoneMessage`): `{type: "settings", dailyLimit?, bedtimeHour?, bedtimeMinute?, alertLimitWarning?, alertLimitReached?, alertSafeToSleep?, halfLifeHours?, sleepSafeMg?}`. Each field writes its own Property (`sleepSafeMg` through `Util.sanitizeSleepSafeMg`). Presets reach the watch through the `presets` setting, not this message. The companion page itself saves through `ciq://settings?…`, which the Connect IQ mobile app writes to Properties without passing through `handlePhoneMessage`, so settings that need a range are clamped on read (`Util.getSleepSafeMg`, `Util.getDailyLimit`, `Util.getHalfLifeSeconds`).
 
+### Instinct 2 / 2X: the `(:window)` build
+
+`instinct2` and `instinct2x` have a 176×176 1-bit screen with a round window at the top right (62×62 at x 113, y 0), no touch, and 64 KB of widget memory. Code that differs exists twice, annotated `(:plain)` (every other watch) and `(:window)` (these two); the jungles exclude one of the two per device, so a change to one half usually needs the same change in the other. Everything else is shared.
+
+- `WindowFrame` draws what every full screen has there: the current level in the window, two short lines left of it, list rows and arrows. The ring hides x > 100 down to y 75; the bottom corners are cut from y 135 (`rowWidth`).
+- No colors: `Colors` is white on black, a selected row is inverted, and `NarrowText.limitMark` (` !` from 80 %, ` !!` at the limit) stands in for amber and red.
+- `NarrowText.wrap` breaks text over at most two lines. The `Narrow*` strings are the short titles, at most 83 px wide.
+- `resources-window/` overrides the launcher icon, which menus show inside the window.
+- Tests for this layout are tagged `(:test, :window)`, tests that assert row positions of the normal layout `(:test, :plain)`. Run both: `pwsh tools/run-tests.ps1 -Device instinct2x` and the default device.
+- `testShortTitlesFitBesideWindow` and `testGlanceStatusFits` check the simulator's current language only; after changing those texts run them once per language.
+
 ### View navigation
 
 Linear swipe chain of four views, plus one modal drilldown:
@@ -131,3 +142,5 @@ Linear swipe chain of four views, plus one modal drilldown:
 - **Drawing coordinates must be integers.** `height * 0.18` returns a Float and crashes `drawText`/`fillRectangle` on-device. Use integer math (`height * 18 / 100`).
 - **Type annotations in function signatures are mostly omitted.** Adding them triggered an error storm in 9.1.0. The resulting "Cannot determine container access" warnings are cosmetic and accepted — don't try to fix them with `as Dictionary<...>` annotations.
 - **Round-screen safe area:** Vivoactive 5 is 390×390 round. Content in the outer ~15% gets clipped; TimelineView/LogView inset to 18–82% horizontal and vertical. Log and Day Detail rows with free-text drink names go through `RowFit.line`, which fits the row to the circle's width at that height: it drops the double spaces, then cuts the name with "…". Use it for any new row that shows a user-entered name.
+- **`Dc.setAntiAlias` does not exist on Instinct 2 / 2X** (compiles, then crashes with "Symbol Not Found"); guard it with `dc has :setAntiAlias`.
+- **Unit tests run without the watchdog.** A drawing loop that passes in tests can still be killed on a watch whose limit is 120000 (Instinct 2, fenix 6, fr245, fr255). Keep work per redraw independent of doses × samples (`CaffeineModel.getLevels`) and try a day with 24 or more drinks in the simulator.

@@ -192,6 +192,8 @@ foreach ($Device in $Devices) {
     $compiler = Get-Content "$env:APPDATA\Garmin\ConnectIQ\Devices\$Device\compiler.json" -Raw | ConvertFrom-Json
     $hasGlance = [bool]($compiler.appTypes | Where-Object type -eq 'glance')
 
+    $oneBit = $compiler.bitsPerPixel -eq 1
+
     # The simulator now and then ignores a press. Every press in the walk changes
     # the screen, so press once more when nothing moved.
     function Press([scriptblock]$Action) {
@@ -214,11 +216,21 @@ foreach ($Device in $Devices) {
     function PressBack     { Press { Send-SimButton $Device esc } }
     # History's chart bars are the only ACCENT green in the upper half of the
     # screen; the log draws none. Loose bounds, since MIP watches show fewer colors.
+    # Instinct 2 / 2X have no colors: there History's first day row is a white bar
+    # from y 120 to 137, which no cursor row of the log covers.
     function Test-HistoryShown {
         $file = Join-Path $env:TEMP 'sim-matrix-probe.png'
         Save-SimShot $file
         $bmp = [System.Drawing.Bitmap]::FromFile($file); $n = 0
         try {
+            if ($oneBit) {
+                $white = foreach ($y in 117, 122, 136, 148) {
+                    $w = 0
+                    for ($x = 40; $x -lt 136; $x++) { if ($bmp.GetPixel($disp.x + $x, $disp.y + $y).G -gt 128) { $w++ } }
+                    $w -gt 48
+                }
+                return -not $white[0] -and $white[1] -and $white[2] -and -not $white[3]
+            }
             for ($y = $disp.y + $disp.height * 15 / 100; $y -lt $disp.y + $disp.height * 55 / 100; $y += 2) {
                 for ($x = $disp.x + $disp.width * 10 / 100; $x -lt $disp.x + $disp.width * 90 / 100; $x += 2) {
                     $c = $bmp.GetPixel([int]$x, [int]$y)

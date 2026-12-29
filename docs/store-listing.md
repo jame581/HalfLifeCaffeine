@@ -1,6 +1,6 @@
 # Connect IQ Store Listing
 
-> Reference copy mirroring the current store listing. Prepared for v1.7.0 (2026-12-29, not uploaded yet). Update on every release.
+> Reference copy mirroring the current store listing. Reflects v1.7.0 state (2026-12-29). Update on every release.
 
 ## What's New (Optional, max 4000 characters)
 

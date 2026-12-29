@@ -176,3 +176,29 @@ function testTimelineNowLabelClearsFirst(logger) {
     return TimelineView.nowLabelX(71, 29, 36, 25) == 71
         && TimelineView.nowLabelX(71, 48, 36, 25) == 75;
 }
+
+// Date and amount in a History row must not touch: over the limit and from
+// 1000 mg up the amount is wide, and "28. März" is too. Checks the simulator's
+// current language; run it once per language.
+(:test, :window)
+function testHistoryRowFits(logger) {
+    var bitmap = new Graphics.BufferedBitmap({:width => 10, :height => 10});
+    var dc = bitmap.getDc();
+    var template = WatchUi.loadResource(Rez.Strings.DateShort);
+    var months = MonthNames.load();
+    var totals = [430, 999, 1000, 2457];
+    var least = 999;
+    for (var m = 1; m <= 12; m++) {
+        for (var i = 0; i < totals.size(); i++) {
+            var date = Util.formatYmd(20260028 + m * 100, template, months);
+            var text = WindowFrame.totalBeside(dc, date, totals[i]);
+            var gap = WindowFrame.DAY_RIGHT - WindowFrame.DAY_LEFT
+                - dc.getTextWidthInPixels(date, Graphics.FONT_XTINY)
+                - dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
+            if (gap < least) { least = gap; }
+            if (gap < 5) { logger.debug(date + "|" + text + " gap " + gap); }
+        }
+    }
+    logger.debug("least gap " + least);
+    return least >= 5;
+}

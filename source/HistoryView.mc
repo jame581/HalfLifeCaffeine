@@ -186,13 +186,13 @@ class HistoryView extends WatchUi.View {
         var visible = visibleRows(height);
         var first = scrollStart(height);
         for (var i = 0; i < visible && first + i < dayCount(); i++) {
-            var day = first + i;
             var y = 127 + i * WindowFrame.ROW_PITCH;
+            var date = Util.formatYmd(ymdAt(first + i), _tplDateShort, _monthNames);
             WindowFrame.selectRow(dc, y, first + i == selectedIndex);
-            dc.drawText(24, y, Graphics.FONT_XTINY,
-                Util.formatYmd(ymdAt(day), _tplDateShort, _monthNames),
+            dc.drawText(WindowFrame.DAY_LEFT, y, Graphics.FONT_XTINY, date,
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.drawText(152, y, Graphics.FONT_XTINY, WindowFrame.dayTotal(mgAt(day)),
+            dc.drawText(WindowFrame.DAY_RIGHT, y, Graphics.FONT_XTINY,
+                WindowFrame.totalBeside(dc, date, mgAt(first + i)),
                 Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         }
         WindowFrame.drawArrows(dc, first > 0, first + visible < dayCount());

@@ -52,6 +52,19 @@ module WindowFrame {
         return Util.formatMg(mg) + " mg" + NarrowText.limitMark(mg, Util.getDailyLimit());
     }
 
+    // Left and right edge of the two-column rows; the lower one ends at y 152.
+    const DAY_LEFT = 20;
+    const DAY_RIGHT = 156;
+
+    // A day's intake for a row that starts with date. Without its limit mark
+    // when the two would come closer than 5 px ("28. März" and "1000 mg !!").
+    function totalBeside(dc, date, mg) {
+        var text = dayTotal(mg);
+        var used = dc.getTextWidthInPixels(date, Graphics.FONT_XTINY)
+            + dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
+        return (used + 5 > DAY_RIGHT - DAY_LEFT) ? Util.formatMg(mg) + " mg" : text;
+    }
+
     // One or two centered lines in the empty space of a list.
     function drawMessage(dc, text) {
         var lines = NarrowText.wrapOn(dc, Graphics.FONT_XTINY, text, 160, 160);

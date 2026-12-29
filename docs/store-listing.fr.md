@@ -14,13 +14,15 @@ HalfLife Caffeine est un suivi de caféine gratuit et fondé sur la science pour
 
 **Fonctionnalités**
 
-☕ **Suivi d'un coup d'œil** — Voyez votre taux de caféine actuel et le temps restant avant de pouvoir dormir directement dans la boucle de widgets.
+☕ **Suivi d'un coup d'œil** — Voyez votre taux de caféine actuel, le temps restant avant de pouvoir dormir et votre consommation du jour par rapport à la limite directement dans la boucle de widgets.
 
 📊 **Vues détaillées en plein écran**
 - Résumé : taux actuel, consommation du jour par rapport à la limite, temps avant le sommeil
-- Courbe : graphique sur 12 heures montrant les 4 dernières heures et l'élimination prévue des 8 prochaines heures, avec le repère de chaque prise
+- Courbe : graphique des dernières heures et de l'élimination prévue, avec le repère de chaque prise ; START ou un appui sur l'écran fait passer la prévision de 4 à 8 ou 12 heures
 - Boissons du jour : journal interactif avec modification de l'heure et suppression pour chaque entrée – corrigez une erreur de saisie ou un oubli en quelques secondes
 - Historique : diagramme à barres sur 14 jours avec liste des jours et vue détaillée (détail de chaque boisson pour les jours récents, totaux quotidiens remontant jusqu'à 90 jours)
+
+🛏️ **Aperçu du coucher** — Le menu des boissons indique, pour chacune, la caféine qu'il vous resterait à l'heure du coucher si vous la buviez maintenant.
 
 ⚗️ **Personnalisez le modèle** — Réglez votre propre demi-vie de la caféine (3 à 10 heures). Le tabac, la génétique, la grossesse et certains médicaments modifient la vitesse à laquelle vous éliminez la caféine – ajustez l'élimination à votre profil.
 

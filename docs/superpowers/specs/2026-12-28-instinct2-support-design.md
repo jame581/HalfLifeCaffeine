@@ -1,7 +1,10 @@
 # Instinct 2 and Instinct 2X support
 
 Date: 2026-12-28
-Status: approved 2026-12-29
+Status: approved 2026-12-29, released in v1.7.0 (2026-12-29). Measured against the
+memory goal below: `instinct2x` 6.9 KB free with 3 drinks and 3.4 KB with 24
+(goal 7 and 4), `fenix6` about 1 KB less than v1.6.1 (goal: no growth). Both were
+accepted in exchange for the crash fixes in the same release.
 
 ## Why
 

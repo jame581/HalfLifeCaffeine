@@ -12,7 +12,7 @@ Live on the Connect IQ store since 2026-04-24: https://apps.garmin.com/en-US/app
 
 ## Build & test
 
-Monkey C projects are built through the VS Code Monkey C extension, not a CLI task runner; launch configs are in `.vscode/launch.json` (**Run App**, **Run App with Debug**, **Run Tests**). Tests live in `test/`, one `<Area>Test.mc` per manager or behaviour (model, storage, presets, sync, navigation, timeline range, row fit, util). Simulator devices are installed under `%APPDATA%/Garmin/ConnectIQ/Devices/`.
+Monkey C projects are built through the VS Code Monkey C extension, not a CLI task runner; launch configs are in `.vscode/launch.json` (**Run App**, **Run App with Debug**, **Run Tests**). Tests live in `test/`, one `<Area>Test.mc` per manager or behaviour (model, storage, presets, sync, navigation, timeline range, row fit, util, Instinct window layout). Simulator devices are installed under `%APPDATA%/Garmin/ConnectIQ/Devices/`.
 
 `monkey.jungle` compiles only `source/` and excludes the `test` annotation, so its builds — including **Run Tests** in VS Code — contain no tests. Run the tests with `pwsh tools/run-tests.ps1` (builds with `test.jungle`, which adds `test/`, then runs them in the simulator; no mouse input; exit code 0 when all pass). Test functions must be tagged `(:test)`. Tests that use "now" can fail when run in the first hour after local midnight.
 
@@ -32,9 +32,9 @@ Single-device (for simulator/sideload; `-r` is a release build, which uses ~8 KB
 & $mc -f monkey.jungle -d vivoactive5_sim -y D:/Garmin/Key/developer_key -o bin/CoffeTracker.prg -w -r
 ```
 
-Multi-device release `.iq` (all devices in `manifest.xml`):
+Multi-device release `.iq` (all devices in `manifest.xml`; `-r` as for the `.prg`, used since v1.7.0):
 ```
-& $mc -e -f monkey.jungle -y D:/Garmin/Key/developer_key -o bin/HalfLifeCaffeine.iq
+& $mc -e -r -f monkey.jungle -y D:/Garmin/Key/developer_key -o bin/HalfLifeCaffeine.iq
 ```
 
 ## Architecture
@@ -71,7 +71,7 @@ When adding a class that must be reachable from the glance, annotate the class w
 
 Two persistent stores with different retention:
 
-- **Doses** — full dose records in two keys. `doses` holds the recent ones (from yesterday's local midnight or the decay tail of the timeline's longest past window (6 h) cut at 7 half-lives of the current setting, whichever is earlier — `StorageManager.recentWindowStart` with `CaffeineModel.getArchiveCutoff`; raising the half-life later ignores archived tails, under 1 mg per dose; yesterday must stay whole because an edit across midnight syncs it to the phone as replace-day): the glance and `CaffeineModel` read only this key. Older doses live one key per local day (`"arch" + ymd`, index in `archDays`), kept 14 days and read only by `DayDetailView`. `StorageManager.archiveOldDoses` moves doses across in `initializeManagers()`, after the roll-up (which reads only `doses`); it skips rows already archived, so a crash between its two writes doubles nothing. The split keeps memory flat on small watches: a dose record in memory costs ~160 B, and fenix6's full view has ~12 KB free with 24 doses in a release build (~4.5 KB in a debug build, where 60 doses ran out of memory). v1.4.0's code costs ~8 KB more than v1.3.1 there, so keep the window small; build sideload `.prg` files with `-r`.
+- **Doses** — full dose records in two keys. `doses` holds the recent ones (from yesterday's local midnight or the decay tail of the timeline's longest past window (6 h) cut at 7 half-lives of the current setting, whichever is earlier — `StorageManager.recentWindowStart` with `CaffeineModel.getArchiveCutoff`; raising the half-life later ignores archived tails, under 1 mg per dose; yesterday must stay whole because an edit across midnight syncs it to the phone as replace-day): the glance and `CaffeineModel` read only this key. Older doses live one key per local day (`"arch" + ymd`, index in `archDays`), kept 14 days and read only by `DayDetailView`. `StorageManager.archiveOldDoses` moves doses across in `initializeManagers()`, after the roll-up (which reads only `doses`); it skips rows already archived, so a crash between its two writes doubles nothing. The split keeps memory flat on small watches: a dose record in memory costs ~160 B, and fenix6's full view has ~12 KB free with 24 doses in a release build (~4.5 KB in a debug build, where 60 doses ran out of memory). v1.4.0's code costs ~8 KB more than v1.3.1 there, so keep the window small; build sideload `.prg` files with `-r`. v1.7.0 costs about 1 KB more again: with the drink menu open fenix6 has 6.5 KB free with 3 drinks and 3.0 KB with 24, instinct2x 6.9 and 3.4 KB (release builds). Known limit on fenix6 with 90 days of totals: 40 recent doses with 18-character names work, with 56 the app starts but History runs out of memory.
 - **Daily totals** (`dailyTotals` key, 90-day retention) — one flat Number list, oldest first: ymd, totalMg, doseCount, ymd, … `HistoryView` appends today to it and reads it through `ymdAt`/`mgAt` (day 0 = today) for the bar chart and day list; keep it flat, also in memory. Until v1.6.1 every day was an array of its own: writing 90 of them ran 64 KB watches (fenix 6) out of memory in the first roll-up of a day, and so at every open. `loadDailyTotals` converts such a list.
 
 `StorageManager.rollUpYesterday(doses, now)` is idempotent and runs from both `initializeManagers()` and `onStop()`. It uses `lastRolledYmd` to avoid re-rolling completed days. At start it is called with `null` doses, before the model's list is loaded: it reads the stored doses itself and drops them before writing the totals, because 90 days of totals plus some 36 doses in memory ran 64 KB watches out of memory at every open. `DayDetailView` lists a day's doses from the archive plus the model (a day can straddle the two) and takes the total from `dailyTotals` (live for today); it shows "Details expired after 14 days" when no doses are left.

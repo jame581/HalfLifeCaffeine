@@ -14,13 +14,15 @@ HalfLife Caffeine ist ein kostenloser, wissenschaftlich fundierter Koffein-Track
 
 **Funktionen**
 
-☕ **Tracking auf einen Blick** — Sieh deinen aktuellen Koffeinspiegel und die Zeit bis zum Schlafen direkt in der Widget-Schleife.
+☕ **Tracking auf einen Blick** — Sieh deinen aktuellen Koffeinspiegel, die Zeit bis zum Schlafen und deine heutige Aufnahme im Vergleich zum Limit direkt in der Widget-Schleife.
 
 📊 **Detailansichten im Vollbild**
 - Übersicht: aktueller Spiegel, Tagesaufnahme im Vergleich zum Limit, Zeit bis zur Schlafbereitschaft
-- Koffeinverlauf: 12-Stunden-Diagramm mit den letzten 4 Stunden und dem prognostizierten Abbau der nächsten 8 Stunden, mit Markierungen für jede Dosis
+- Koffeinverlauf: Diagramm der letzten Stunden und des prognostizierten Abbaus, mit Markierungen für jede Dosis; mit START oder Tippen wechselst du die Vorschau zwischen 4, 8 und 12 Stunden
 - Heutige Getränke: interaktives Protokoll mit Zeit ändern und Löschen für jeden Eintrag – korrigiere einen Fehltipp oder ein vergessenes Eintragen in Sekunden
 - Verlauf: Balkendiagramm der letzten 14 Tage mit Tagesliste und Detailansicht (Details zu jedem Getränk für die letzten Tage, Tagessummen bis zu 90 Tage zurück)
+
+🛏️ **Blick auf die Nacht** — Das Getränkemenü zeigt bei jedem Getränk, wie viel Koffein du zur Schlafenszeit noch hättest, wenn du es jetzt trinkst.
 
 ⚗️ **Passe das Modell an** — Stelle deine eigene Koffein-Halbwertszeit ein (3–10 Stunden). Rauchen, Genetik, Schwangerschaft und manche Medikamente verändern, wie schnell du Koffein abbaust – stimme den Abbau auf dich ab.
 

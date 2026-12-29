@@ -23,11 +23,12 @@ A free Garmin Connect IQ widget that tracks caffeine intake and models its decay
 - **Daily limit alerts** — gentle vibration at 80%, stronger alert at 100%
 - **Safe-to-sleep level** — set the level below which it's safe to sleep (25–100 mg, default 50); the summary, glance, timeline line and notification follow it
 - **Safe-to-sleep notification** — fires when caffeine drops below that level within 2 hours of your bedtime
-- **12h or 24h** — times follow your watch's clock setting (22:07 or 10:07 PM)
+- **12h or 24h** — times follow your watch's clock setting (22:07 or 10:07 PM; the lists on Instinct 2 shorten it to 10:07p)
 - **Phone companion** — manage presets, adjust limits and bedtime, view history and trends inside the Garmin Connect app
 - **Two-way sync** — drinks stream to the phone (full-day replace-day resync so edits and deletes stay consistent); settings and preset edits stream back to the watch
 - **Configurable half-life** — adjust caffeine half-life from 3 to 10 hours (default 5.7h) to match your own metabolism, via the phone companion
-- **Navy or Black theme** — choose a Navy (default) or Black background via the phone companion
+- **Navy or Black theme** — choose a Navy (default) or Black background via the phone companion (Instinct 2 and 2X are always white on black)
+- **Instinct 2 / 2X layout** — made for their black-and-white screen, with the current level in the round window
 - **Touch or buttons** — every screen works with swipes and taps, or with the UP/DOWN/START buttons on watches without touch
 - **Five languages** — English, Czech, Finnish, German and French (see [Languages](#languages))
 - **100% free, no ads, no tracking, no accounts** — all data stays on your watch and phone
@@ -42,6 +43,15 @@ A free Garmin Connect IQ widget that tracks caffeine intake and models its decay
 <p align="center">
   <img src="screenshots/detail-3.png" alt="Today's drinks log" width="230">
   <img src="screenshots/add-coffee.png" alt="Drink menu" width="230">
+  <img src="screenshots/detail-4.png" alt="History" width="230">
+</p>
+
+On Instinct 2 and 2X:
+
+<p align="center">
+  <img src="screenshots/instinct2-main.png" alt="Main screen on Instinct 2X" width="230">
+  <img src="screenshots/instinct2-timeline.png" alt="Timeline on Instinct 2X" width="230">
+  <img src="screenshots/instinct2-history.png" alt="History on Instinct 2X" width="230">
 </p>
 
 ## Install
@@ -50,7 +60,7 @@ A free Garmin Connect IQ widget that tracks caffeine intake and models its decay
 Install directly on your watch via [apps.garmin.com/en-US/apps/7f81c51f-3f4c-486b-b38f-444ac962df47](https://apps.garmin.com/en-US/apps/7f81c51f-3f4c-486b-b38f-444ac962df47) or search "HalfLife Caffeine" in the Connect IQ store.
 
 **Sideload the pre-built release**
-1. Download the latest `.iq` or `.prg` from the [Releases page](https://github.com/jame581/HalfLifeCaffeine/releases)
+1. Download the `.prg` for your watch from the [Releases page](https://github.com/jame581/HalfLifeCaffeine/releases). Each `.prg` fits one model; for any other watch use the store. (The `.iq` is the store package and cannot be copied to a watch.)
 2. Connect your watch via USB
 3. Copy the `.prg` to `GARMIN/APPS/`
 4. Disconnect and find the widget in your widget loop
@@ -97,7 +107,7 @@ monkeyc -f monkey.jungle -d vivoactive5_sim -y path/to/developer_key -o bin/Coff
 
 ### Release build (all devices)
 ```bash
-monkeyc -e -f monkey.jungle -y path/to/developer_key -o bin/HalfLifeCaffeine.iq
+monkeyc -e -r -f monkey.jungle -y path/to/developer_key -o bin/HalfLifeCaffeine.iq
 ```
 
 ### Run tests
@@ -125,6 +135,7 @@ source/            Monkey C source
 ├── EditTimeMenuDelegate.mc   Preset time-offset picker
 ├── ListArrows.mc / RowFit.mc List scroll arrows; fitting rows to round screens
 ├── MonthNames.mc             Translated month names for dates
+├── WindowFrame.mc / NarrowText.mc  Instinct 2 / 2X: round window layout, short texts
 └── ...Delegate.mc            Other input handlers
 
 resources/
@@ -133,6 +144,7 @@ resources/
 ├── settings.xml   Garmin Connect settings UI
 └── strings.xml    English strings (generated from translations/)
 resources-<lang>/  Translated strings (fin, ces, deu, fre; generated)
+resources-window/  Launcher icon for Instinct 2 / 2X
 
 translations/      One CSV sheet per language — source of truth for all strings
 

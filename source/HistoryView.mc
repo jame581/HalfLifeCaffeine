@@ -58,6 +58,7 @@ class HistoryView extends WatchUi.View {
         }
 
         var now = Time.now().value();
+        days = null; // the last redraw's copy and a new one may not both fit
         days = app.storageManager.loadDailyTotals();
         days.addAll([Util.ymdFromEpoch(now), app.caffeineModel.getDailyIntake(now), 0]);
 

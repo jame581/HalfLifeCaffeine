@@ -469,3 +469,47 @@ function checkOldTotalsBecomeFlat() {
 function testOldDailyTotalsBecomeFlat(logger) {
     return withCleanRollupStorage(new Lang.Method($, :checkOldTotalsBecomeFlat));
 }
+
+// Without a list the roll-up reads the stored doses itself, so that at start
+// they are out of memory again before the totals are written.
+function checkRollUpReadsStoredDoses() {
+    var sm = new StorageManager();
+    var now = Time.now().value();
+    var y1 = noonDaysAgo(now, 1);
+    Application.Storage.setValue("localDayFix", true);
+    Application.Storage.setValue("dailyTotals", [Util.ymdFromEpoch(noonDaysAgo(now, 2)), 100, 1]);
+    sm.saveLastRolledYmd(Util.ymdFromEpoch(noonDaysAgo(now, 2)));
+    sm.saveDoses([{:mg => 70.0, :time => y1, :name => "Tea"}, {:mg => 95.0, :time => now, :name => "New"}]);
+    sm.rollUpYesterday(null, now);
+    var rows = totalRows(sm);
+    return rows.size() == 2 && rows[1][0] == Util.ymdFromEpoch(y1)
+        && rows[1][1] == 70 && rows[1][2] == 1
+        && sm.getLastRolledYmd() == Util.ymdFromEpoch(y1)
+        && sm.loadDoses().size() == 2;
+}
+
+(:test)
+function testRollUpReadsStoredDoses(logger) {
+    return withCleanRollupStorage(new Lang.Method($, :checkRollUpReadsStoredDoses));
+}
+
+// After a break of over a year the last day before it still gets its total.
+// (Walking every day of the break tripped the watchdog of fenix 6; tests run
+// without one, so that part was checked in the simulator.)
+(:test)
+function testRollupAfterLongBreakKeepsLastDay(logger) {
+    var sm = new StorageManager();
+    var now = Time.now().value();
+    var last = noonDaysAgo(now, 400);
+    var y1 = noonDaysAgo(now, 1);
+    var doses = [
+        {:mg => 60.0, :time => y1, :name => "B"},
+        {:mg => 80.0, :time => last, :name => "A"},
+        {:mg => 40.0, :time => last + 3600, :name => "A"},
+        {:mg => 95.0, :time => now, :name => "Today"}
+    ];
+    var result = sm.computeRollup(doses, [], Util.ymdFromEpoch(noonDaysAgo(now, 401)), Util.ymdFromEpoch(now));
+    return result.size() == 2
+        && result[0][0] == Util.ymdFromEpoch(last) && result[0][1] == 120 && result[0][2] == 2
+        && result[1][0] == Util.ymdFromEpoch(y1) && result[1][1] == 60;
+}

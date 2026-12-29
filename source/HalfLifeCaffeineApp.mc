@@ -55,8 +55,10 @@ class HalfLifeCaffeineApp extends Application.AppBase {
         // Converts totals of an older version, which needs the memory that the
         // doses are about to take.
         storageManager.loadDailyTotals();
+        // Before the doses are loaded to stay: with 90 days of totals and some
+        // 36 doses in memory, saving the totals ran 64 KB watches out of it.
+        storageManager.rollUpYesterday(null, now);
         var savedDoses = storageManager.loadDoses();
-        storageManager.rollUpYesterday(savedDoses, now);
         // Keep yesterday and today (phone sync of an edit across midnight) and
         // the decay tail of the timeline's longest past window (6 h, TimelineView.RANGES)
         // in memory; older doses move to the archive. Each dose in memory costs

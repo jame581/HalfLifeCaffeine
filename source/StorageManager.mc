@@ -194,6 +194,8 @@ class StorageManager {
 
     // Compute and persist roll-up of doses into daily totals for any completed
     // days since lastRolledYmd. Idempotent — safe to call on every widget open.
+    // With doses null it reads the stored ones, and drops them again before the
+    // totals are loaded and written.
     function rollUpYesterday(doses, nowEpoch) {
         var todayYmd = Util.ymdFromEpoch(nowEpoch);
         var lastRolledYmd = getLastRolledYmd();
@@ -212,8 +214,8 @@ class StorageManager {
         if (lastRolledYmd >= yesterdayYmd) {
             return; // Nothing to do
         }
+        var days = computeRollup((doses != null) ? doses : loadDoses(), [], lastRolledYmd, todayYmd);
         var totals = loadDailyTotals();
-        var days = computeRollup(doses, [], lastRolledYmd, todayYmd);
         for (var i = 0; i < days.size(); i++) {
             // A day that already has a total keeps it: the roll-up reads only the
             // recent dose list, so rolling an archived day again would count fewer.
@@ -269,6 +271,8 @@ class StorageManager {
         // We hop from local midnight to local midnight; ymd arithmetic (+/- 1) is NOT
         // calendar-safe, and adding 86400 is not either: a day is 23 or 25 h long when
         // the clocks change. Midnight + 36 h is always inside the next day.
+        // Only days with a dose are visited: walking every day of a break of some
+        // 300 days tripped the watchdog of fenix 6 (120000), at every open.
         var endEpoch = epochForYmd(todayYmd); // today's local midnight
         // Fresh install (lastRolledYmd == 0): no completed day to roll. Do NOT use
         // epochForYmd(todayYmd - 1): on the 1st of a month todayYmd - 1 ends in 00 (day 0)
@@ -278,7 +282,14 @@ class StorageManager {
         if (lastRolledYmd != 0) {
             dayStart = Util.midnightEpochFor(epochForYmd(lastRolledYmd) + 129600);
         }
-        while (dayStart < endEpoch) {
+        while (true) {
+            var first = endEpoch;
+            for (var i = 0; i < doses.size(); i++) {
+                var t = doses[i][:time];
+                if (t >= dayStart && t < first) { first = t; }
+            }
+            if (first >= endEpoch) { break; }
+            dayStart = Util.midnightEpochFor(first);
             var dayYmd = Util.ymdFromEpoch(dayStart);
             var dayEnd = Util.midnightEpochFor(dayStart + 129600);
             var totalMg = 0;

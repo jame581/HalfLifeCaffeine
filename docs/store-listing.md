@@ -90,7 +90,7 @@ Free caffeine tracker with pharmacokinetic decay modeling. Log drinks from a men
 
 ## Full Description
 
-**Know your caffeine. Sleep better.**
+**Know your caffeine. Sleep better.** See how much caffeine you'd still have at bedtime before you log that coffee. Then go back and make a tea instead.
 
 HalfLife Caffeine is a free, science-based caffeine tracker for your Garmin watch. It models how caffeine decays in your bloodstream using a pharmacokinetic half-life — 5.7 hours by default, and adjustable to your own metabolism — so you always know how much is still active, and when you'll be safe to sleep.
 

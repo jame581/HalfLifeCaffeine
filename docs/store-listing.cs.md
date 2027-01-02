@@ -39,7 +39,7 @@ Bezplatný tracker kofeinu s farmakokinetickým modelem odbourávání. Přidáv
 
 ## Full Description
 
-**Znej svůj kofein. Spi lépe.**
+**Znej svůj kofein. Spi lépe.** Ještě než si kávu zapíšeš, uvidíš, kolik kofeinu ti zbude v čase spánku. Pak se můžeš vrátit a udělat si radši čaj.
 
 HalfLife Caffeine je bezplatný tracker kofeinu pro tvé hodinky Garmin, postavený na vědeckých základech. Pomocí farmakokinetického poločasu modeluje, jak se kofein odbourává v krvi – výchozí hodnota je 5,7 hodiny a můžeš ji přizpůsobit svému metabolismu. Vždy tak víš, kolik kofeinu ještě působí a kdy můžeš jít spát.
 

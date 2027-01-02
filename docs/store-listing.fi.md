@@ -40,7 +40,7 @@ Ilmainen kofeiinilaskuri, joka mallintaa kofeiinin poistumista elimistöstä. Ki
 
 ## Full Description
 
-**Tunne kofeiinisi. Nuku paremmin.**
+**Tunne kofeiinisi. Nuku paremmin.** Näet jo ennen kahvin kirjaamista, paljonko kofeiinia sinulla olisi jäljellä nukkumaanmenoaikaan. Sitten voit palata takaisin ja keittää teetä sen sijaan.
 
 Kofeiinilaskuri (HalfLife Caffeine) on ilmainen, tieteeseen perustuva kofeiinilaskuri Garmin-kelloosi. Se mallintaa kofeiinin poistumista verestä farmakokineettisen puoliintumisajan avulla – oletuksena 5,7 tuntia, ja voit säätää sen omaan aineenvaihduntaasi sopivaksi – joten tiedät aina, paljonko kofeiinia vielä vaikuttaa ja milloin voit mennä nukkumaan.
 
